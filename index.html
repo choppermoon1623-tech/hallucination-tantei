@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ja" data-taste="editorial">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ハルシネーション探偵団｜AIのまちがいを資料で見破ろう</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   hm-app-ui デザイントークン（アプリ共通）
+   使い方：アプリの <style> の先頭にこのブロックをそのまま貼る。
+   変えてよいのは「アプリごとに変える」と書いた行だけ。
+   ========================================================= */
+
+/* ---------- 紙テーマ（既定：教材・校務・ツール） ---------- */
+:root{
+  /* 面 */
+  --bg:#f6f4ef;        /* ページの地。白にしない（目が疲れにくい生成り） */
+  --soft:#faf8f4;      /* セクションの地・入力欄の地 */
+  --card:#ffffff;      /* カードの面 */
+  --line:#e3dfd6;      /* 罫線 */
+  --line2:#cfc8bb;     /* 入力欄・ボタンの枠（罫線より一段濃い） */
+
+  /* 文字 */
+  --ink:#1f2430;       /* 本文 */
+  --sub:#565e6c;       /* 補助（地の上で 5:1 以上） */
+  --dim:#857d70;       /* 注記・無効（大きい文字か飾りだけに使う） */
+
+  /* アクセント（アプリごとに変える：下の色見本から1つ） */
+  --accent:#2b52b0;    /* 主ボタン・選択中・リンク */
+  --accent-ink:#ffffff;/* アクセントの上の文字 */
+  --accent-bg:#eaf0fb; /* アクセントの薄い地 */
+  --accent-dk:#1e3d87; /* ホバー・押下 */
+  --accent-text:var(--accent); /* アクセントを文字・線に使うとき（地の上で 4.5:1 以上の色） */
+
+  /* 状態（意味が決まっている色。アクセントに流用しない） */
+  --ok:#1c7a56;  --ok-bg:#e9f4ee;
+  --warn:#8a5a00;--warn-bg:#fdf3dc;
+  --ng:#b3361f;  --ng-bg:#fbebe6;
+
+  /* 形 */
+  --r:14px;            /* カード */
+  --r-sm:9px;          /* ボタン・入力欄 */
+  --r-pill:999px;      /* バッジ・チップ */
+  --r-check:4px;       /* チェックボックス */
+  --shadow:0 1px 2px rgba(30,34,44,.05),0 6px 20px rgba(30,34,44,.06);
+  --shadow-up:0 2px 4px rgba(30,34,44,.06),0 12px 32px rgba(30,34,44,.10);
+
+  /* 間隔（この6段だけ使う） */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:40px;
+
+  /* 文字サイズ（デジタル庁デザインシステム準拠：本文・UIは16px以上、14px未満は使わない） */
+  --fs-xs:14px; --fs-sm:15px; --fs:16px; --fs-lg:18px; --fs-h2:22px; --fs-h1:30px;
+  --fs-display:44px;   /* 表紙・結果発表など1画面1か所だけ。本文との差をはっきり付ける */
+  /* 行間：本文1.75（160〜175%）、見出し1.4、表・ボタンの1行は1.2 */
+  --lh:1.75; --lh-head:1.4; --lh-tight:1.2;
+  --ls:.02em;          /* 和文の字間。26px以下は2%、それより大きい見出しは0〜1% */
+
+  /* 押せる大きさ（Chromebook・iPad の指） */
+  --tap:44px;
+
+  /* 書体：本文は UD、見出しは丸みのある角ゴ */
+  --f-body:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --f-head:"Zen Kaku Gothic New","BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;
+  --f-mono:ui-monospace,"BIZ UDGothic",Consolas,monospace;
+
+  --maxw:960px;        /* 読む画面。操作盤は 1240px まで広げてよい */
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+
+[data-taste="editorial"]{
+  --bg:#ede4d7; --soft:#fffdf7; --card:#fffdf7; --line:#d3c5b6; --line2:#b6a99b;
+  --ink:#332822; --sub:#67554d; --dim:#827269;
+  --accent:#803d36; --accent-ink:#ffffff; --accent-bg:#f0e6e0; --accent-dk:#64302a; --accent-text:#803d36;
+  --r:3px; --r-sm:2px; --r-check:1px;
+  --shadow:0 6px 20px rgba(91,69,59,.09); --shadow-up:0 10px 28px rgba(91,69,59,.14);
+  --f-head:"Zen Old Mincho","Yu Mincho","Hiragino Mincho ProN",serif;
+}
+[data-taste="editorial"] .list-row{border-width:0 0 1px;border-radius:0;background:transparent}
+[data-taste="editorial"] .card{box-shadow:none}
+
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--f-body);font-size:var(--fs);line-height:var(--lh);letter-spacing:var(--ls);color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--f-head);font-weight:700;letter-spacing:.02em;line-height:var(--lh-head);margin:0}
+button{font:inherit;color:inherit}
+a{color:var(--accent-text)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--accent-text);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1160px;margin:0 auto;padding:var(--s5) var(--s4) var(--s6)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
+
+/* ボタン */
+.btn{min-height:var(--tap);line-height:var(--lh-tight);display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);padding:0 18px;border-radius:var(--r-sm);border:1px solid var(--line2);background:var(--card);font-weight:700;cursor:pointer;color:var(--ink);text-decoration:none;transition:background .12s var(--ease),border-color .12s var(--ease)}
+.btn:hover{border-color:var(--accent-text);background:var(--accent-bg)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--accent-dk)}
+.btn.big{min-height:56px;font-size:var(--fs-lg);padding:0 28px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--accent-text)}
+
+/* 上の帯 */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1160px;margin:0 auto;display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s4)}
+.badge-logo{width:38px;height:38px;border:2px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent-text);flex:none}
+.brand{font-family:var(--f-head);font-weight:900;font-size:var(--fs-lg);letter-spacing:.08em;white-space:nowrap}
+.spacer{flex:1}
+.pts{font-family:var(--f-head);font-weight:700;white-space:nowrap}
+.pts b{font-size:var(--fs-h2);color:var(--accent-text)}
+
+/* 表紙 */
+.cover{background:repeating-linear-gradient(0deg,transparent 0 31px,rgba(128,61,54,.07) 31px 32px)}
+.kicker{font-size:var(--fs-sm);letter-spacing:.14em;color:var(--accent-text);font-weight:700}
+.cover h1{font-size:var(--fs-display);font-weight:900;margin:var(--s2) 0 var(--s3);line-height:1.2}
+.lead{font-size:var(--fs-lg);color:var(--sub);max-width:42em;margin:0 0 var(--s5)}
+.lead b{color:var(--ink)}
+.anim{animation:rise .5s var(--ease) both}.anim.d1{animation-delay:.08s}.anim.d2{animation-delay:.16s}.anim.d3{animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.clues{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s3);margin-bottom:var(--s5)}
+.clue{background:var(--card);border:1px solid var(--line);padding:var(--s3) var(--s4)}
+.clue h3{font-size:var(--fs-lg);display:flex;align-items:center;gap:var(--s2)}
+.clue h3 svg{color:var(--accent-text);flex:none}
+.clue p{margin:var(--s1) 0 0;font-size:var(--fs-sm);color:var(--sub)}
+h2.sec{font-size:var(--fs-h2);margin:var(--s5) 0 var(--s3)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--s3);margin-bottom:var(--s5)}
+.casebtn{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1px solid var(--line2);padding:var(--s3) var(--s4);display:flex;flex-direction:column;gap:var(--s1);min-height:var(--tap);position:relative}
+.casebtn:hover{border-color:var(--accent-text)}
+.casebtn:focus-visible{outline:3px solid var(--accent-text);outline-offset:2px}
+.casebtn .no{font-size:var(--fs-xs);color:var(--sub);letter-spacing:.1em}
+.casebtn .t{font-family:var(--f-head);font-weight:700;font-size:var(--fs-lg)}
+.casebtn .st{font-size:var(--fs-sm);color:var(--sub)}
+.casebtn .st.done{color:var(--ok);font-weight:700}
+.note{display:flex;gap:var(--s3);padding:var(--s3) var(--s4);border-left:4px solid var(--line2);background:var(--soft);font-size:var(--fs-sm);color:var(--sub);margin-bottom:var(--s3)}
+details.teacher{margin-top:var(--s6);border-top:1px solid var(--line);padding-top:var(--s3);font-size:var(--fs-sm);color:var(--sub)}
+details.teacher summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;font-weight:700;color:var(--accent-text)}
+details.teacher h3{font-size:var(--fs);color:var(--ink);margin-top:var(--s3)}
+details.teacher ul{padding-left:1.3em;margin:var(--s2) 0}
+details.teacher li{margin-bottom:var(--s1)}
+details.teacher a{word-break:break-all}
+
+/* 事件画面 */
+.case-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s2) var(--s4);margin-bottom:var(--s4);border-bottom:2px solid var(--ink);padding-bottom:var(--s3)}
+.case-head .no{font-size:var(--fs-sm);letter-spacing:.14em;color:var(--accent-text);font-weight:700}
+.case-head h1{font-size:var(--fs-h1)}
+.layout{display:grid;grid-template-columns:1.25fr 1fr;gap:var(--s5);align-items:start}
+.q{display:flex;gap:var(--s3);align-items:flex-start;margin-bottom:var(--s4)}
+.who{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:var(--fs-sm);border:1px solid var(--line2);background:var(--card)}
+.who.ai{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bubble{background:var(--card);border:1px solid var(--line);padding:var(--s3) var(--s4);flex:1}
+.bubble .lbl{font-size:var(--fs-xs);color:var(--sub);display:block;margin-bottom:2px}
+.stmts{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
+.stmt{background:var(--card);border:1px solid var(--line);padding:var(--s3) var(--s4);position:relative}
+.stmt .tx{font-size:var(--fs-lg);line-height:1.6;margin:0 0 var(--s2)}
+.stmt .tx .n{font-family:var(--f-head);font-weight:900;color:var(--accent-text);margin-right:var(--s2)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;background:var(--soft);border:1px solid var(--line2);border-radius:calc(var(--r-sm) + 3px)}
+.seg button{min-height:var(--tap);padding:0 14px;border:0;border-radius:var(--r-sm);background:transparent;cursor:pointer;font-weight:700;color:var(--sub)}
+.seg button:hover{background:var(--accent-bg);color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.how-found{margin-top:var(--s2);font-size:var(--fs-sm);color:var(--sub);display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
+.chipbtn{min-height:var(--tap);padding:0 12px;border:1px solid var(--line2);background:var(--card);border-radius:var(--r-pill);cursor:pointer;font-size:var(--fs-sm);font-weight:700;color:var(--sub)}
+.chipbtn[aria-pressed="true"]{border:2px solid var(--accent-text);color:var(--accent-text);background:var(--accent-bg)}
+.chipbtn[aria-pressed="true"]::before{content:"✓ "}
+.verdict{margin-top:var(--s3);padding:var(--s3) var(--s4);border-left:4px solid;font-size:var(--fs-sm)}
+.verdict.ok{background:var(--ok-bg);border-color:var(--ok)}
+.verdict.ng{background:var(--ng-bg);border-color:var(--ng)}
+.verdict .h{font-weight:700;font-size:var(--fs)}
+.verdict.ok .h{color:var(--ok)}
+.verdict.ng .h{color:var(--ng)}
+.verdict p{margin:var(--s1) 0 0}
+.verdict .src-links{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s2)}
+.err-summary{border:2px solid var(--ng);background:var(--ng-bg);padding:var(--s3) var(--s4);margin-top:var(--s4)}
+.err-summary .h{color:var(--ng);font-weight:700}
+.err-summary p{margin:var(--s1) 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);justify-content:flex-end;margin-top:var(--s4)}
+.stamp{position:absolute;right:var(--s4);top:var(--s3);font-family:var(--f-head);font-weight:900;font-size:var(--fs-lg);border:3px solid;padding:0 10px;transform:rotate(-8deg);letter-spacing:.1em;animation:stamp .25s var(--ease) both}
+.stamp.ok{color:var(--ok)}
+.stamp.ng{color:var(--ng)}
+@keyframes stamp{from{opacity:0;transform:rotate(-8deg) scale(1.4)}to{opacity:1;transform:rotate(-8deg) scale(1)}}
+.score-line{font-family:var(--f-head);font-size:var(--fs-h2);font-weight:900;margin-top:var(--s4)}
+.score-line b{color:var(--accent-text)}
+
+/* 資料ファイル */
+.files{position:sticky;top:72px;max-height:calc(100vh - 88px);overflow:auto;padding-right:4px}
+.files h2{font-size:var(--fs-h2);margin-bottom:var(--s2)}
+.files .help{font-size:var(--fs-sm);color:var(--sub);margin:0 0 var(--s3)}
+.doc{background:var(--card);border:1px solid var(--line2);margin-bottom:var(--s3);box-shadow:var(--shadow);scroll-margin-top:84px}
+.doc.flash{outline:3px solid var(--accent-text)}
+.doc summary{list-style:none;cursor:pointer;padding:var(--s3) var(--s4);display:grid;grid-template-columns:auto 1fr auto;gap:var(--s3);align-items:center;min-height:var(--tap)}
+.doc summary::-webkit-details-marker{display:none}
+.doc .tab{font-family:var(--f-head);font-weight:900;font-size:var(--fs-lg);width:34px;height:34px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink)}
+.doc .ttl{font-weight:700;line-height:1.4}
+.doc .arrow{color:var(--sub);transition:transform .15s var(--ease)}
+.doc[open] .arrow{transform:rotate(180deg)}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:2px var(--s3);font-size:var(--fs-sm);margin:0;padding:0 var(--s4) var(--s2)}
+.meta dt{color:var(--sub)}
+.meta dd{margin:0}
+.fic{display:inline-block;font-size:var(--fs-xs);border:1px solid var(--line2);padding:0 6px;color:var(--sub);margin-left:6px}
+.doc .body{padding:var(--s2) var(--s4) var(--s4);border-top:1px dashed var(--line2);font-size:var(--fs)}
+.doc .body p{margin:var(--s2) 0 0}
+.doc .body a{font-size:var(--fs-sm);word-break:break-all}
+
+/* 報告書 */
+.report-hero{text-align:center;padding:var(--s5) 0}
+.report-hero .rank{font-family:var(--f-head);font-size:var(--fs-display);font-weight:900;line-height:1.2}
+.report-hero .total{font-size:var(--fs-h2);color:var(--sub)}
+.report-hero .total b{color:var(--accent-text)}
+table.rep{width:100%;border-collapse:collapse;margin:var(--s3) 0}
+table.rep th,table.rep td{padding:var(--s2) var(--s3);border-bottom:1px solid var(--line);text-align:left;line-height:var(--lh-tight)}
+table.rep td.r,table.rep th.r{text-align:right}
+.rules{background:var(--card);border:1px solid var(--line2);padding:var(--s4) var(--s5);margin-top:var(--s4)}
+.rules h2{font-size:var(--fs-h2);margin-bottom:var(--s2)}
+.rules ol{margin:0;padding-left:1.4em}
+.rules li{margin-bottom:var(--s2)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:var(--r-pill);font-weight:700;opacity:0;transition:opacity .2s var(--ease);pointer-events:none;z-index:40}
+.toast.show{opacity:1}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .files{position:static;max-height:none;overflow:visible;order:-1}
+  .layout>section{display:contents}
+  .layout .q{order:-2}
+  .layout .stmts,.layout .err-summary,.layout .score-line,.layout .actions{order:0}
+  .clues{grid-template-columns:1fr 1fr}
+  .cover h1{font-size:34px}
+}
+@media (max-width:520px){
+  .bar-in{padding:var(--s2) var(--s3);gap:var(--s2)}
+  .brand{font-size:var(--fs);letter-spacing:.02em}
+  .badge-logo{width:32px;height:32px}
+  .pts .lbl{display:none}
+  .pts b{font-size:var(--fs-lg)}
+  .pts::after{content:"点";font-size:var(--fs-sm)}
+  .clues{grid-template-columns:1fr}
+  .stmt .tx{font-size:var(--fs)}
+  .seg{display:grid;grid-template-columns:1fr 1fr 1fr;width:100%}
+  .seg button{padding:0 6px;font-size:var(--fs-sm)}
+  .stamp{position:static;display:inline-block;margin-bottom:var(--s2)}
+}
+@media print{.bar,.actions,.toast{display:none!important}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <div class="badge-logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg></div>
+  <div class="brand">ハルシネーション探偵団</div>
+  <div class="spacer"></div>
+  <div class="pts" id="pts" aria-live="polite"><span class="lbl">捜査ポイント </span><b class="num" id="pts-n">0</b></div>
+  <button class="btn ghost" type="button" id="home" hidden>事件の一覧へ</button>
+</div></header>
+
+<!-- 表紙 -->
+<main id="cover" class="cover">
+  <div class="wrap">
+    <div class="kicker anim">技術・家庭 技術分野　D 情報の技術</div>
+    <h1 class="anim d1">AIのまちがいを、<br>資料で見破れ。</h1>
+    <p class="lead anim d2">生成AIは、<b>もっともらしいまちがい（ハルシネーション）</b>を言うことがある。AIの答えを1文ずつ、<b>資料ファイル</b>で確かめよう。決め手がないときは「確かめられない」と言えるのも、名探偵の力だ。</p>
+
+    <div class="clues anim d3" aria-label="4つの手がかり" id="clue-cards"></div>
+
+    <h2 class="sec">事件ファイル</h2>
+    <div class="cases" id="cases"></div>
+    <div class="row">
+      <button class="btn primary big" type="button" id="start">捜査を始める</button>
+      <button class="btn" type="button" id="to-report">報告書を見る</button>
+      <button class="btn ghost" type="button" id="reset">記録を消す</button>
+    </div>
+
+    <details class="teacher">
+      <summary>先生へ：ねらい・資料の出どころ・授業の流れ</summary>
+      <h3>ねらい</h3>
+      <ul>
+        <li>文部科学省「初等中等教育段階における生成AIの利活用に関するガイドライン（Ver.2.0）」（2024年12月26日）は、利活用の例として「情報モラル教育の一環として、生成AIが生成する誤りを含む出力を教材に、その性質や限界に気付く」を挙げている。また、ファクトチェックでは「情報の発信者、発信された時期、内容、他の情報と比較する等」を組み合わせることが必要としている。この4つを「手がかり」にした。<br><a href="https://www.mext.go.jp/content/20241226-mxt_shuukyo02-000030823_001.pdf" target="_blank" rel="noopener">https://www.mext.go.jp/content/20241226-mxt_shuukyo02-000030823_001.pdf</a></li>
+        <li>授業中に生成AIを使わないので、利用規約・年齢制限・費用・入力する情報の心配がない。</li>
+      </ul>
+      <h3>AIの回答と資料について</h3>
+      <ul>
+        <li>「AIの回答」は、この教材のために作った文で、実際のAIの出力ではない。</li>
+        <li>「架空」の札がある資料（授業プリント・ブログ・SNS・まとめサイト・古い解説記事）は教材用に作ったもの。授業プリントの内容は教科書で扱う基本事項にそろえてある。</li>
+        <li>架空でない資料（事件4・5）は実際の発表で、内容は原文で確認済み：JERA・グリーンパワーインベストメント（2024年1月4日）、内閣府（2025年10月3日）、参議院の審議経過、文部科学省ガイドラインVer.2.0、Rapidus（2025年7月18日）、北海道知事コメント（2025年4月1日）。各資料にURLを付けた。</li>
+      </ul>
+      <h3>授業の流れの例（1時間）</h3>
+      <ul>
+        <li>導入（5分）：AIがまちがえる例を1つ見せ、「どうすれば見破れる？」と問う。4つの手がかりを確認。</li>
+        <li>展開（35分）：事件1（練習）を全体で→事件2〜5を個人かペアで。判定のあと、解説と資料を読み合う。</li>
+        <li>まとめ（10分）：報告書の「探偵のおきて」を読み、「AIを使うときに自分が気をつけること」をワークシートに書く。</li>
+      </ul>
+      <h3>点数</h3>
+      <ul><li>1文の判定が正しければ10点。まちがい・確かめられない文で、ふさわしい手がかりを1つ以上選べていれば＋5点。記録はこのブラウザにだけ残る。</li></ul>
+    </details>
+  </div>
+</main>
+
+<!-- 事件 -->
+<main id="case" hidden>
+  <div class="wrap">
+    <div class="case-head">
+      <div><div class="no" id="c-no">事件ファイル No.1</div><h1 id="c-title">-</h1></div>
+    </div>
+    <div class="layout">
+      <section aria-label="AIの答え">
+        <div class="q"><div class="who" aria-hidden="true">生徒</div><div class="bubble"><span class="lbl">中学生の質問</span><span id="c-q"></span></div></div>
+        <div class="q"><div class="who ai" aria-hidden="true">AI</div><div class="bubble"><span class="lbl">AIの答え（1文ずつ確かめよう）</span>それぞれの文に、正しい・まちがい・確かめられない を付けよう。</div></div>
+        <ol class="stmts" id="stmts"></ol>
+        <div class="err-summary" id="errsum" hidden role="alert"><div class="h">⚠ まだ決めていない文があります</div><p id="errsum-t"></p></div>
+        <div class="score-line" id="scoreline" hidden></div>
+        <div class="actions" id="actions"></div>
+      </section>
+      <aside class="files" aria-label="資料ファイル">
+        <h2>資料ファイル</h2>
+        <p class="help">見出しを押すと中身が開く。<b>だれが</b>・<b>いつ</b>出した資料かも確かめよう。</p>
+        <div id="docs"></div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<!-- 報告書 -->
+<main id="report" hidden>
+  <div class="wrap">
+    <div class="report-hero">
+      <div class="kicker">捜査報告書</div>
+      <div class="rank" id="r-rank">-</div>
+      <div class="total">捜査ポイント <b class="num" id="r-total">0</b> / <span class="num" id="r-max">0</span></div>
+    </div>
+    <table class="rep"><thead><tr><th>事件</th><th class="r">見破れた文</th><th class="r">ポイント</th></tr></thead><tbody id="r-rows"></tbody></table>
+    <div class="rules">
+      <h2>探偵のおきて</h2>
+      <ol>
+        <li><b>発信者</b>：だれが言っている？ 名前のない投稿や、見ただけの感想は決め手にしない。</li>
+        <li><b>時期</b>：いつの情報？ 古い記事は、その後に変わっていることがある。AIの知識も古いことがある。</li>
+        <li><b>内容</b>：理屈が通っている？ 式や仕組みに当てはめると、おかしさに気づける。</li>
+        <li><b>くらべる</b>：ほかの資料と同じことを言っている？ 1つだけで決めない。</li>
+        <li><b>決め手がないときは「確かめられない」</b>：分からないことを、正しいともまちがいとも決めつけない。</li>
+      </ol>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="copy">報告書をコピー</button>
+      <button class="btn primary" type="button" id="back">事件の一覧へ</button>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const CLUES = {
+  who:{name:"発信者", d:"だれが言っている？ 信頼できる人・組織か。"},
+  when:{name:"時期", d:"いつの情報？ 古くなっていないか。"},
+  what:{name:"内容", d:"理屈が通っている？ 式や仕組みに合うか。"},
+  cmp:{name:"くらべる", d:"ほかの資料と同じことを言っているか。"},
+};
+const CLUE_ICON = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>`;
+const J = {ok:"✓ 正しい", ng:"✕ まちがい", unk:"？ 確かめられない"};
+const JP = {ok:"正しい", ng:"まちがい", unk:"確かめられない"};
+
+/* ===== 事件ファイル =====
+   ans: ok / ng / unk（accept で別の答えも正解にできる） clues: 見破るのにふさわしい手がかり
+   資料の fic:true は教材用の架空の資料 */
+const CASES = [
+ {id:"nokogiri", title:"のこぎりの使い分け", tag:"練習",
+  q:"両刃のこぎりの、縦びきと横びきって、どう使い分けるの？",
+  stmts:[
+   {t:"両刃のこぎりには、縦びき用と横びき用の2種類の刃がついています。", ans:"ok", src:["A"], why:"資料Aと同じ。"},
+   {t:"木材の繊維の方向に沿って切るときは、横びき用の刃を使います。", ans:"ng", clues:["what","cmp"], src:["A"], why:"繊維に沿って切るのは「縦びき」。資料Aとくらべると逆になっている。"},
+   {t:"縦びき用の刃は、のみのような形をしていて、繊維を削り取るように切ります。", ans:"ok", src:["A"], why:"資料Aと同じ。横びき用の刃は小刀のような形。"},
+   {t:"日本ののこぎりは、押したときに切れるように作られています。", ans:"ng", clues:["who","cmp"], src:["A","B"], why:"日本ののこぎりは引くときに切れる（資料A）。資料Bは名前のない個人のブログで、しかも海外製ののこぎりの話。発信者と中身をくらべると決め手にならない。"},
+  ],
+  docs:[
+   {id:"A", title:"授業プリント「のこぎりびき」", who:"技術科の先生（授業用プリント）", when:"2026年4月", fic:true,
+    body:["両刃のこぎりには、縦びき用と横びき用の刃がある。","縦びき：木材の繊維の方向に沿って切る。刃先は「のみ」のような形で、繊維を削り取るように切る。","横びき：繊維を横切るように切る。刃先は「小刀」のような形で、繊維を断ち切る。","日本ののこぎりは、引くときに切れるように作られている。"]},
+   {id:"B", title:"ブログ「休日DIYメモ」", who:"名前の書かれていない個人", when:"2011年", fic:true,
+    body:["のこぎりは押すときに力を入れて切ります！","（写真：うちで使っている海外製の片刃のこぎり）"]},
+  ]},
+ {id:"led", title:"LEDと電気回路", tag:"電気",
+  q:"3Vの電池に100Ωの抵抗だけをつないだら、電流はどれくらい流れる？ あと、LEDのつなぎ方も教えて。",
+  stmts:[
+   {t:"電流＝電圧÷抵抗なので、3÷100＝0.03A（30mA）になります。", ans:"ok", src:["A"], why:"資料Aの式（オームの法則）どおり。"},
+   {t:"抵抗を2倍の200Ωにすると、電流も2倍の60mAになります。", ans:"ng", clues:["what"], src:["A"], why:"電圧が同じなら、抵抗が2倍になると電流は半分（15mA）。式に当てはめると、内容がおかしいと分かる。"},
+   {t:"LEDには向きがあり、逆向きにつなぐと光りません。", ans:"ok", src:["A"], why:"資料Aと同じ。"},
+   {t:"LEDの足は、長いほうがマイナス（カソード）です。", ans:"ng", clues:["who","cmp"], src:["A","B"], why:"長い足がプラス（アノード）、短い足がマイナス（カソード）。同じことを言っている資料Bは、発信者も日付も分からないまとめサイト。"},
+   {t:"LEDは、抵抗をつながずに電池に直接つないでも、こわれることはありません。", ans:"ng", clues:["cmp","what"], src:["A"], why:"資料Aによると、抵抗をつながないと大きな電流が流れて、こわれることがある。"},
+  ],
+  docs:[
+   {id:"A", title:"授業プリント「電気回路の基本」", who:"技術科の先生（授業用プリント）", when:"2026年6月", fic:true,
+    body:["オームの法則：電流〔A〕＝電圧〔V〕÷抵抗〔Ω〕。","電圧が同じなら、抵抗が大きいほど電流は小さくなる（抵抗を2倍にすると、電流は半分）。","LEDには向き（極性）がある。長い足がアノード（＋）、短い足がカソード（−）。逆向きでは光らない。","LEDには、電流をおさえる抵抗を直列につなぐ。抵抗なしで電池に直接つなぐと大きな電流が流れ、こわれることがある。"]},
+   {id:"B", title:"まとめサイト「電子工作かんたんQ&A」", who:"不明（運営者の名前がない）", when:"不明（日付がない）", fic:true,
+    body:["Q. LEDの足ってどっちがどっち？","A. 長いほうがマイナスです！ たぶん。"]},
+  ]},
+ {id:"digital", title:"デジタルの基本とmicro:bit", tag:"情報",
+  q:"2進数のことと、micro:bitでできることを教えて。",
+  stmts:[
+   {t:"1バイトは8ビットです。", ans:"ok", src:["A"], why:"資料Aと同じ。"},
+   {t:"8ビットで表せるのは、0〜255の256通りです。", ans:"ok", src:["A"], why:"2を8回かけると256。資料Aと同じ。"},
+   {t:"micro:bitの表示用のLEDは、5×5の25個です。", ans:"ok", src:["B"], why:"資料Bと同じ。"},
+   {t:"micro:bitには温度を測るしくみがないので、温度計は作れません。", ans:"ng", clues:["cmp"], src:["B"], why:"資料Bには、温度を測れると書いてある。"},
+   {t:"micro:bitの最新版は、2026年に発売されたv3です。", ans:"unk", clues:["cmp","when"], src:["B"], why:"資料には書かれていない。正しいともまちがいとも決められないときは「確かめられない」。作っている団体の公式サイトなど、発信者がはっきりした新しい情報で確かめよう。"},
+  ],
+  docs:[
+   {id:"A", title:"授業プリント「情報のデジタル化」", who:"技術科の先生（授業用プリント）", when:"2026年9月", fic:true,
+    body:["コンピュータは、0と1の2つの状態（1ビット）で情報を表す。","8ビット＝1バイト。","8ビットで表せるのは2×2×2×2×2×2×2×2＝256通り（0〜255）。"]},
+   {id:"B", title:"授業プリント「micro:bitのしくみ」", who:"技術科の先生（授業用プリント）", when:"2026年9月", fic:true,
+    body:["表示用のLEDは5×5＝25個。ボタンはAとBの2つ。","明るさ・温度・かたむき（加速度）・方位などを測るしくみがある。","v2には、マイクとスピーカーもついている。"]},
+  ]},
+ {id:"ishikari", title:"石狩湾新港の洋上風力", tag:"北海道",
+  q:"石狩湾新港の洋上風力発電所について教えて。",
+  stmts:[
+   {t:"2024年1月1日に商業運転を始めました。", ans:"ok", src:["A"], why:"資料A（発電所をつくった会社の発表）と同じ。"},
+   {t:"海の上に、風車が全部で20基並んでいます。", ans:"ng", clues:["who","cmp"], src:["A","B"], why:"資料Aでは14基。資料Bは、見た感じを書いた個人の投稿で、数を確かめた資料ではない。"},
+   {t:"1基8,000kWの大型風車は、日本で初めて採用されたものです。", ans:"ok", src:["A"], why:"資料Aに「日本初の8,000kW大型風車を採用」とある。"},
+   {t:"総出力は112,000kWです。", ans:"ok", src:["A"], why:"8,000kW×14基＝112,000kW。資料Aと同じ。"},
+   {t:"発電した電気は、すべて近くのデータセンターに送られています。", ans:"ng", clues:["cmp","who"], src:["A"], why:"資料Aでは、北海道電力ネットワークへ全量を供給するとある。それらしい話でも、発信者のはっきりした資料とくらべよう。"},
+  ],
+  docs:[
+   {id:"A", title:"「石狩湾新港洋上風力発電所」の商業運転開始について", who:"株式会社JERA・株式会社グリーンパワーインベストメント（発電所をつくった会社）", when:"2024年1月4日", fic:false, url:"https://digitalpr.jp/r/81284",
+    body:["「日本初の8,000kW大型風車を採用した国内最大規模の商用洋上風力発電所である『石狩湾新港洋上風力発電所』において、2024年1月1日より商業運転を開始いたしました。」","「単機出力8,000kWの……風力発電機を14基設置、総出力は112,000kWとなります。」","「発電した電力は、……北海道電力ネットワーク株式会社……へ全量供給します。」","（……は省略。原文から一部を引用）"]},
+   {id:"B", title:"SNSの投稿", who:"名前の書かれていない個人（見に行った感想）", when:"2024年夏", fic:true,
+    body:["石狩の海に風車がずらーっと並んでた！ 20基くらいあったかな。すごい迫力！"]},
+  ]},
+ {id:"ai-law", title:"AIの法律と北海道の半導体工場", tag:"時期",
+  q:"日本にはAIについての法律があるの？ それと、北海道の半導体工場のことも知りたい。",
+  stmts:[
+   {t:"日本には、AIについての法律はまだありません。", ans:"ng", clues:["when","cmp"], src:["A","B"], why:"資料Bは2023年の記事で、そのときは正しかった。でも資料Aによると、AI法は2025年5月に成立し、9月1日に全面施行された。AIの知識が古いと、こうしたまちがいが起きる。"},
+   {t:"生成AIは、もっともらしいまちがい（ハルシネーション）を出すことがあります。", ans:"ok", src:["C"], why:"資料C（文部科学省のガイドライン）と同じ。"},
+   {t:"ラピダスは、千歳市の工場で、2nmのトランジスタの試作を始めて動作を確認したと発表しました。", ans:"ok", src:["D"], why:"資料D（ラピダスの発表、2025年7月18日）と同じ。"},
+   {t:"ラピダスの千歳の工場では、もう毎日100万個のチップを量産して売っています。", ans:"ng", accept:["unk"], clues:["cmp","when"], src:["D","E"], why:"資料Eでは、量産を始めるのは2027年の目標。「毎日100万個」を裏づける資料はない。「まちがい」でも「確かめられない」でも正解。"},
+  ],
+  docs:[
+   {id:"A", title:"ＡＩ法 全面施行 －次なるフェーズへ－", who:"内閣府（国の役所）", when:"2025年10月3日", fic:false, url:"https://www.cao.go.jp/press/new_wave/20251003.html",
+    body:["「９月１日、人工知能関連技術の研究開発及び活用の推進に関する法律（ＡＩ法）が全面施行されました。」","「令和７年６月４日にＡＩ法が公布・一部施行され、９月１日には……全面施行されました。」","（参議院の記録では、2025年5月28日に可決・成立）"]},
+   {id:"B", title:"解説記事「AIのルール、日本はどうなっている？」", who:"ニュースサイトの解説記事", when:"2023年5月", fic:true,
+    body:["日本には、AIそのものを対象にした法律はまだない。いまはガイドラインなどで対応している。"]},
+   {id:"C", title:"初等中等教育段階における生成AIの利活用に関するガイドライン（Ver.2.0）", who:"文部科学省（国の役所）", when:"2024年12月26日", fic:false, url:"https://www.mext.go.jp/content/20241226-mxt_shuukyo02-000030823_001.pdf",
+    body:["「誤った出力（ハルシネーション）を完全に防ぐことは極めて難しいとされている」（原文から一部を引用）"]},
+   {id:"D", title:"Rapidus、IIM-1にて2nmノード GAAトランジスタの動作を確認", who:"Rapidus株式会社（半導体の会社）", when:"2025年7月18日", fic:false, url:"https://www.rapidus.inc/news_topics/news-info/rapidus-achieves-significant-milestone-at-its-state-of-the-art-foundry-with-prototyping-of-leading-edge-2nm-gaa-transistors/",
+    body:["「北海道千歳市で最先端半導体の開発および生産を行う『IIM-1』において、2nm GAA（ゲートオールアラウンド）トランジスタの試作を開始し、動作を確認したと発表しました。」（原文から引用。IIMのあとの注の記号は省略）"]},
+   {id:"E", title:"パイロットライン稼働開始に関する知事コメント", who:"北海道知事", when:"2025年4月1日", fic:false, url:"https://www.pref.hokkaido.lg.jp/ss/tkk/hodo/gcomment/r7/218426.html",
+    body:["「本日から、Rapidus株式会社の次世代半導体の製造拠点・IIM-1のパイロットラインが順次稼働します。」","「次のマイルストーンとなる２０２７年の量産製造開始に向けて……」（原文から一部を引用）"]},
+  ]},
+];
+
+/* ===== 状態 ===== */
+const KEY = "hallucination-tantei:v1";
+let save = JSON.parse(localStorage.getItem(KEY) || "{}");   // {caseId:{marks, clues, judged, pts, hit}}
+let cur = 0;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const persist = () => localStorage.setItem(KEY, JSON.stringify(save));
+const maxPts = c => c.stmts.reduce((a, s) => a + 10 + (s.ans !== "ok" ? 5 : 0), 0);
+const total = () => CASES.reduce((a, c) => a + (save[c.id]?.judged ? save[c.id].pts : 0), 0);
+const totalMax = () => CASES.reduce((a, c) => a + maxPts(c), 0);
+function st(c){ return save[c.id] ||= {marks:{}, clues:{}, judged:false, pts:0, hit:0}; }
+
+function show(id){
+  ["cover","case","report"].forEach(s => $("#" + s).hidden = s !== id);
+  $("#home").hidden = id === "cover";
+  $("#pts-n").textContent = total();
+  window.scrollTo(0, 0);
+}
+
+/* 表紙 */
+function buildCover(){
+  $("#clue-cards").innerHTML = Object.values(CLUES).map(c => `<div class="clue"><h3>${CLUE_ICON}${c.name}</h3><p>${c.d}</p></div>`).join("");
+  $("#cases").innerHTML = CASES.map((c, i) => {
+    const s = save[c.id];
+    const stt = s?.judged ? `<span class="st done">✓ 解決　${s.pts}/${maxPts(c)}点</span>` : `<span class="st">未解決・${c.stmts.length}文</span>`;
+    return `<button class="casebtn" type="button" data-i="${i}"><span class="no">No.${i + 1}　${esc(c.tag)}</span><span class="t">${esc(c.title)}</span>${stt}</button>`;
+  }).join("");
+  document.querySelectorAll(".casebtn").forEach(b => b.onclick = () => openCase(+b.dataset.i));
+  const next = CASES.findIndex(c => !save[c.id]?.judged);
+  $("#start").textContent = next < 0 ? "もう一度、事件1から" : next === 0 ? "捜査を始める" : `事件${next + 1}から続ける`;
+  $("#start").onclick = () => openCase(next < 0 ? 0 : next);
+  $("#to-report").hidden = !CASES.some(c => save[c.id]?.judged);
+  $("#reset").hidden = !Object.keys(save).length;
+  $("#pts-n").textContent = total();
+}
+
+/* 事件 */
+function openCase(i){
+  cur = i; const c = CASES[i];
+  $("#c-no").textContent = `事件ファイル No.${i + 1}　${c.tag}`;
+  $("#c-title").textContent = c.title;
+  $("#c-q").textContent = c.q;
+  $("#docs").innerHTML = c.docs.map(d => `
+    <details class="doc" id="doc-${d.id}">
+      <summary><span class="tab" aria-hidden="true">${d.id}</span><span class="ttl">資料${d.id}　${esc(d.title)}${d.fic ? '<span class="fic">架空</span>' : ''}</span><span class="arrow" aria-hidden="true">▼</span></summary>
+      <dl class="meta"><dt>発信者</dt><dd>${esc(d.who)}</dd><dt>時期</dt><dd>${esc(d.when)}</dd></dl>
+      <div class="body">${d.body.map(p => `<p>${esc(p)}</p>`).join("")}${d.url ? `<p><a href="${esc(d.url)}" target="_blank" rel="noopener">原文を開く：${esc(d.url)}</a></p>` : ""}</div>
+    </details>`).join("");
+  renderStmts(); show("case");
+}
+function renderStmts(){
+  const c = CASES[cur], s = st(c);
+  $("#stmts").innerHTML = c.stmts.map((x, k) => {
+    const m = s.marks[k], cl = s.clues[k] || [];
+    let out = `<li class="stmt" id="st-${k}"><p class="tx"><span class="n">${k + 1}</span>${esc(x.t)}</p>`;
+    if (!s.judged) {
+      out += `<div class="seg" role="group" aria-label="${k + 1}文目の判定">${Object.entries(J).map(([v, l]) => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${m === v}">${l}</button>`).join("")}</div>`;
+      if (m === "ng" || m === "unk") out += `<div class="how-found"><span>見破った手がかり：</span>${Object.entries(CLUES).map(([ck, cv]) => `<button type="button" class="chipbtn" data-k="${k}" data-c="${ck}" aria-pressed="${cl.includes(ck)}">${cv.name}</button>`).join("")}</div>`;
+    } else {
+      const right = isRight(x, m), cb = x.ans !== "ok" && (cl.some(q => (x.clues || []).includes(q)));
+      out += `<span class="stamp ${right ? "ok" : "ng"}">${right ? "正解" : "ざんねん"}</span>
+        <div class="verdict ${right ? "ok" : "ng"}"><div class="h">${right ? `✓ 正解：${JP[m]}` : `✕ 答えは「${JP[x.ans]}」（あなたは「${JP[m]}」）`}${x.accept ? `<br>「${[x.ans, ...x.accept].map(a => JP[a]).join("」「")}」のどれも正解` : ""}</div>
+        <p>${esc(x.why)}</p>
+        ${x.clues ? `<p>決め手の手がかり：${x.clues.map(q => CLUES[q].name).join("・")}${m !== "ok" && cl.length ? `　／　あなたが選んだ手がかり：${cl.map(q => CLUES[q].name).join("・")}${cb ? "（＋5点）" : ""}` : ""}</p>` : ""}
+        <div class="src-links">${x.src.map(d => `<button type="button" class="btn" data-doc="${d}">資料${d}を見る</button>`).join("")}</div></div>`;
+    }
+    return out + `</li>`;
+  }).join("");
+  document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { s.marks[b.dataset.k] = b.dataset.v; persist(); renderStmts(); $("#errsum").hidden = true; focusBack(b.dataset.k, b.dataset.v); });
+  document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { const k = b.dataset.k, a = s.clues[k] ||= []; const i = a.indexOf(b.dataset.c); i < 0 ? a.push(b.dataset.c) : a.splice(i, 1); persist(); renderStmts(); document.querySelector(`[data-k="${k}"][data-c="${b.dataset.c}"]`)?.focus(); });
+  document.querySelectorAll("[data-doc]").forEach(b => b.onclick = () => openDoc(b.dataset.doc));
+  // 下のボタン
+  const act = $("#actions");
+  if (!s.judged) {
+    $("#scoreline").hidden = true;
+    act.innerHTML = `<button class="btn primary big" type="button" id="judge">判定する</button>`;
+    $("#judge").onclick = judge;
+  } else {
+    $("#scoreline").hidden = false;
+    $("#scoreline").innerHTML = `この事件：<b class="num">${s.pts}</b> / ${maxPts(c)}点（${s.hit}/${c.stmts.length}文 正解）`;
+    const last = cur === CASES.length - 1;
+    act.innerHTML = `<button class="btn" type="button" id="redo">この事件をやり直す</button>
+      <button class="btn primary big" type="button" id="next">${last ? "報告書を見る" : "次の事件へ"}</button>`;
+    $("#redo").onclick = () => { save[c.id] = {marks:{}, clues:{}, judged:false, pts:0, hit:0}; persist(); renderStmts(); $("#pts-n").textContent = total(); };
+    $("#next").onclick = () => last ? openReport() : openCase(cur + 1);
+  }
+}
+function focusBack(k, v){ document.querySelector(`[data-k="${k}"][data-v="${v}"]`)?.focus(); }
+function isRight(x, m){ return m === x.ans || (x.accept || []).includes(m); }
+function judge(){
+  const c = CASES[cur], s = st(c);
+  const miss = c.stmts.map((_, k) => k).filter(k => !s.marks[k]);
+  if (miss.length) {
+    $("#errsum").hidden = false;
+    $("#errsum-t").innerHTML = `${miss.map(k => `<a href="#st-${k}">${k + 1}文目</a>`).join("・")}に、正しい・まちがい・確かめられない のどれかを付けてから判定しよう。`;
+    $("#errsum").scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  let pts = 0, hit = 0;
+  c.stmts.forEach((x, k) => {
+    const m = s.marks[k], cl = s.clues[k] || [];
+    if (isRight(x, m)) { pts += 10; hit++; if (x.ans !== "ok" && m !== "ok" && cl.some(q => (x.clues || []).includes(q))) pts += 5; }
+  });
+  Object.assign(s, {judged:true, pts, hit}); persist();
+  renderStmts(); $("#pts-n").textContent = total();
+  toast(hit === c.stmts.length ? "全部見破った！ 事件解決" : `${hit}/${c.stmts.length}文 正解。解説と資料を読もう`);
+  document.querySelector(".stmt")?.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function openDoc(id){
+  const d = $("#doc-" + id); if (!d) return;
+  d.open = true; d.scrollIntoView({behavior:"smooth", block:"start"});
+  d.classList.add("flash"); setTimeout(() => d.classList.remove("flash"), 1200);
+}
+
+/* 報告書 */
+const RANKS = [[0.9,"名探偵"],[0.7,"探偵"],[0.5,"探偵見習い"],[0,"新人探偵"]];
+function openReport(){
+  const t = total(), mx = totalMax();
+  $("#r-total").textContent = t; $("#r-max").textContent = mx;
+  $("#r-rank").textContent = RANKS.find(r => t / mx >= r[0])[1];
+  $("#r-rows").innerHTML = CASES.map((c, i) => { const s = save[c.id];
+    return `<tr><td>No.${i + 1} ${esc(c.title)}</td><td class="r num">${s?.judged ? s.hit + "/" + c.stmts.length : "未解決"}</td><td class="r num">${s?.judged ? s.pts : "-"} / ${maxPts(c)}</td></tr>`; }).join("");
+  show("report");
+}
+let tt; function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2400); }
+
+$("#home").onclick = () => { buildCover(); show("cover"); };
+$("#back").onclick = () => { buildCover(); show("cover"); };
+$("#to-report").onclick = openReport;
+$("#reset").onclick = () => { if (confirm("このブラウザの捜査記録をすべて消しますか？（元に戻せません）")) { save = {}; persist(); buildCover(); toast("記録を消しました"); } };
+$("#copy").onclick = () => {
+  const txt = `ハルシネーション探偵団 報告書\nランク：${$("#r-rank").textContent}　捜査ポイント：${total()}/${totalMax()}\n` +
+    CASES.map((c, i) => `No.${i + 1} ${c.title}：${save[c.id]?.judged ? save[c.id].hit + "/" + c.stmts.length + "文 正解" : "未解決"}`).join("\n");
+  navigator.clipboard.writeText(txt).then(() => toast("報告書をコピーしました"), () => toast("コピーできませんでした"));
+};
+buildCover();
+/* 確認用：#test=case&i=1 / #test=judged&i=1 / #test=report */
+const hp = new URLSearchParams(location.hash.slice(1));
+if (hp.get("test")) {
+  const i = +(hp.get("i") || 0);
+  if (hp.get("test") === "report") { save = {}; CASES.forEach(c => { const s = st(c); c.stmts.forEach((x, k) => { s.marks[k] = x.ans; s.clues[k] = x.clues ? [x.clues[0]] : []; }); s.judged = true; s.pts = maxPts(c) - 5; s.hit = c.stmts.length; }); openReport(); }
+  else { save = {}; openCase(i); if (hp.get("test") === "judged") { const s = st(CASES[i]); CASES[i].stmts.forEach((x, k) => { s.marks[k] = k % 3 === 1 ? "ok" : x.ans; if (x.clues) s.clues[k] = [x.clues[0]]; }); judge(); } }
+}
+</script>
+</body>
+</html>
